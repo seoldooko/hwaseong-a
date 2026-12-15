@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="화성 물품">
+<!-- 홈 화면 아이콘(2026-11-24): 같은 폴더의 manifest.webmanifest · icon-192/512 · apple-touch-icon 파일도 GitHub에 같이 올릴 것 -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>화성 장비·물품</title>
+<style>
+:root{--bg:#f2f6f5;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--pri:#0f766e;--pri2:#14b8a6;--ok:#15803d;--warn:#b45309;--bad:#dc2626;--soft:#ecfdf5}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.top{position:sticky;top:0;z-index:20;background:var(--pri);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+.top h1{font-size:17px;margin:0;flex:1}
+.top small{opacity:.85;font-size:12px}
+.chip{border:0;border-radius:999px;padding:6px 12px;background:rgba(255,255,255,.18);color:#fff;font-size:13px;font-weight:700}
+.net{display:none;background:#fef3c7;color:#92400e;font-size:13px;padding:6px 16px;font-weight:700}.net.on{display:block}
+main{padding:12px 12px 96px;max-width:720px;margin:0 auto}
+.tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;border:0;background:none;padding:10px 0 8px;font-size:12px;font-weight:700;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabs button b{font-size:20px;line-height:1}
+.tabs button.on{color:var(--pri)}
+.search{display:flex;gap:8px;margin-bottom:10px}
+.search input{flex:1;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:16px}
+.seg{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;scrollbar-width:none}
+.seg button{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-size:14px;font-weight:700;color:var(--mut)}
+.seg button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.card{background:var(--card);border-radius:12px;padding:8px 12px;margin-bottom:6px;box-shadow:0 1px 2px rgba(15,23,42,.06);display:flex;gap:10px;align-items:center}
+.card .t{flex:1;min-width:0}
+.card .n{font-weight:800;font-size:16px;word-break:keep-all}
+.card .s{font-size:13px;color:var(--mut);margin-top:2px;word-break:break-all}
+.card .memo{font-size:13px;margin-top:4px}
+.card.sel{outline:3px solid var(--pri2)}
+.qty{text-align:right;font-variant-numeric:tabular-nums;min-width:82px}
+.qty b{font-size:20px}
+.qty .u{font-size:12px;color:var(--mut);display:block}
+.low{color:var(--bad)}
+.btn{border:0;border-radius:12px;padding:12px 14px;font-weight:800;font-size:15px}
+.btn.pri{background:var(--pri);color:#fff}.btn.in{background:#dcfce7;color:var(--ok)}.btn.out{background:#fee2e2;color:var(--bad)}.btn.gray{background:#e2e8f0;color:#334155}
+.mini{display:flex;gap:4px;flex-shrink:0}.mini .btn{padding:8px 8px;font-size:13px;white-space:nowrap}.btn.wh{background:#fef3c7;color:#92400e}
+.seg.wrap{flex-wrap:wrap;overflow:visible}
+.stk{font-size:15px;font-variant-numeric:tabular-nums;margin-top:2px}.stk.low b{color:var(--bad)}.stk .u{font-size:12px;color:var(--mut)}.card .s:empty{display:none}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
+.box{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px}
+.box h3{margin:0 0 8px;font-size:15px}
+.bar{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:19;background:#0f172a;color:#fff;padding:10px 14px;display:none;gap:8px;align-items:center}
+.bar.on{display:flex}.bar span{flex:1;font-weight:700}
+.sheet-bg{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:50;display:none}.sheet-bg.on{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:51;background:#fff;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:88vh;max-height:85dvh;overflow:auto;transform:translateY(100%);transition:transform .2s}
+.sheet.on{transform:none}
+.sheet h2{margin:0 0 4px;font-size:18px}
+.sheet .sub{color:var(--mut);font-size:13px;margin-bottom:12px}
+.step{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0}
+.step button{width:56px;height:56px;border-radius:16px;border:0;background:#e2e8f0;font-size:26px;font-weight:800}
+.step input{width:110px;text-align:center;font-size:30px;font-weight:800;border:2px solid var(--line);border-radius:14px;padding:6px}
+.units{display:flex;gap:6px;justify-content:center;margin-bottom:6px}
+.units button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:8px 16px;font-weight:800}
+.units button.on{border-color:var(--pri);background:var(--soft);color:var(--pri)}
+.conv{text-align:center;font-size:14px;color:var(--mut);min-height:20px}
+.row2{display:flex;gap:8px;margin-top:12px}.row2 .btn{flex:1}
+label.f{display:block;font-size:13px;font-weight:700;color:var(--mut);margin:10px 0 4px}
+.inp{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:16px;background:#fff}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px}
+.opts button.on{border-color:var(--pri);background:var(--soft);color:var(--pri)}
+.toast{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;display:none;max-width:90vw;font-weight:700;align-items:center;gap:12px}
+.toast.on{display:flex}.toast button{border:0;background:#fff;color:#0f172a;border-radius:8px;padding:5px 10px;font-weight:800}
+.log{font-size:14px;border-bottom:1px solid var(--line);padding:9px 2px;display:flex;gap:8px;align-items:center}
+.log .k{font-weight:800;min-width:40px}.log .k.in{color:var(--ok)}.log .k.out{color:var(--bad)}.log .k.adj{color:var(--warn)}
+.log .x{color:var(--mut);font-size:12px}.log.cancel{opacity:.45;text-decoration:line-through}
+.login{max-width:380px;margin:12vh auto 0;padding:0 16px}
+.login h1{color:var(--pri);text-align:center}
+.login .btn{width:100%;margin-top:12px}
+.hint{font-size:13px;color:var(--mut);margin-top:8px;line-height:1.6}
+.err{color:var(--bad);font-weight:700;font-size:14px;margin-top:8px;min-height:20px}
+.card .ck{font-size:24px;line-height:1;flex-shrink:0;color:var(--pri)}.card .btn[data-ea]{padding:8px 12px;font-size:13px;flex-shrink:0}
+/* 물품 상세 기능 */
+.seg.big button{padding:9px 14px;font-size:14px}.seg .cnt{background:var(--bad);color:#fff;border-radius:999px;padding:0 6px;font-size:11px;margin-left:3px}
+.bds{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.bd{font-size:11.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:#e2e8f0;color:#334155}.bd.warn{background:#fef3c7;color:#92400e}.bd.bad{background:#fee2e2;color:#b91c1c}
+.cq{display:flex;align-items:center;gap:6px}.cq button{width:40px;height:40px;border:0;border-radius:10px;background:#e2e8f0;font-size:22px;font-weight:800}.cq span{min-width:44px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+.qk{display:flex;gap:6px;justify-content:center;margin:-4px 0 6px}.qk button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-weight:700;font-size:13px}
+.two{display:flex;gap:8px}.two>div{flex:1;min-width:0}
+.dgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}.dgrid div{background:var(--soft);border-radius:12px;padding:8px 10px}.dgrid span{display:block;font-size:12px;color:var(--mut);font-weight:700}.dgrid b{font-size:18px;font-variant-numeric:tabular-nums}.dgrid small{display:block;font-size:11.5px;color:var(--mut)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:90px;padding:4px 0}.bars div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}.bars i{display:block;width:100%;background:var(--pri2);border-radius:4px 4px 0 0;min-height:2px}.bars span{font-size:10px;color:var(--mut);margin-top:3px;white-space:nowrap}
+table.rep{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}table.rep th,table.rep td{padding:6px 5px;border-bottom:1px solid var(--line);text-align:right}table.rep th:first-child,table.rep td:first-child{text-align:left}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1414;--card:#132020;--ink:#e2e8f0;--mut:#94a3b8;--line:#1f3333;--soft:#0f2a27}.search input,.inp,.seg button,.units button,.opts button,.box,.sheet,.tabs{background:#132020;color:var(--ink)}.btn.gray,.step button{background:#1f3333;color:#e2e8f0}}
+</style>
+</head>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<body>
+<!-- 화성팀 전용 장비·물품 앱(A) — 2026-11-23
+  장비: 병원 장비관리(B)와 같은 구글 Apps Script로 보내 → B 화면·장비 스프레드시트에 그대로 반영(화성 보유·화성으로 받기만)
+  물품: 소모품 입출고 시트의 A_물품목록·A_거래기록(물품_스크립트.gs) — 화성 창고 수령(+)·사용(−)·재고맞춤, EA·BX·PK 환산 -->
+<div id="loginView" class="login" hidden>
+  <h1>화성 장비·물품</h1>
+  <label class="f" for="lgId">사번</label><input id="lgId" class="inp" inputmode="numeric" autocomplete="username">
+  <label class="f" for="lgPw">비밀번호</label><input id="lgPw" class="inp" type="password" autocomplete="current-password">
+  <button class="btn pri" id="lgGo">로그인</button>
+  <div class="err" id="lgErr"></div>
+  <div class="hint">장비관리(B)에 가입된 사람은 B 사번·비밀번호 그대로. B에 없는 사람은 아래에서 A에만 가입합니다.</div>
+  <button class="btn gray" id="lgJoin" style="width:100%;margin-top:14px">A에만 가입하기</button>
+</div>
+
+<div id="appView" hidden>
+  <div class="top"><h1><span id="teamN">화성</span> <span id="ttl">장비</span><br><small id="who"></small></h1><button class="chip" id="refresh" aria-label="새로고침">↻</button><button class="chip" id="menuBtn">설정</button></div>
+  <div class="net" id="net"></div>
+  <main id="main"></main>
+  <div class="bar" id="bar"><span id="barTxt"></span><button class="btn gray" id="barMail" hidden>📧 메일</button><button class="btn gray" id="barClear">해제</button><button class="btn pri" id="barGo">작업</button></div>
+  <nav class="tabs"><button data-t="equip" class="on"><b>🧰</b>장비</button><button data-t="sup"><b>📦</b>물품</button><button data-t="log"><b>🕘</b>기록</button></nav>
+</div>
+
+<div class="sheet-bg" id="sbg"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast"><span id="toastTxt"></span><button id="toastBtn" hidden>되돌리기</button></div>
+
+<script>
+'use strict';
+// ---------- 설정 ----------
+// 장비 = 장비관리(B)의 Apps Script 주소(B 화면에 들어 있는 것과 같음). 물품 = 물품_스크립트.gs를 배포한 웹 앱 주소([설정]에서 붙여 넣음)
+const EQUIP_API = 'https://script.google.com/macros/s/AKfycbzPy-A4iX7Lyk5RO8Avr2fQeWpMAQWsIFsjrTb9WtBfgTqp21-YnnwTZpVrb4LYD_wV/exec';
+// 팀(2026-11-25 사용자: 매해 화성에 있는 게 아님) — [설정]에서 고름. 장비 위치 이름(LOCS)과 같은 값, 물품은 팀마다 자기 시트·스크립트 주소
+const TEAM = (() => { try { return JSON.parse(localStorage.getItem('a_team')) || '화성'; } catch { return '화성'; } })();
+const TEAMN = /^\d$/.test(TEAM) ? TEAM + '팀' : TEAM;  // 화면에 보이는 이름(2 → 2팀)
+document.title = TEAMN + ' 장비·물품';
+// 메일 보내기: B와 같은 메일 서버·받는 사람·폐활량 장비 모델/S/N(B 화면 코드에서 그대로 — 바뀌면 같이 고칠 것)
+const MAIL_API='https://script.google.com/macros/s/AKfycbzNrE3s08iOZndyR7estzZOMw_vd5BHz6zqwd0ogki5m00C6dOxRiySD4VgIy2Io3AQ/exec';
+const EMAILS={'조해영':'hy0617.jo@samsung.com','백수빈':'subeen2319.baek@samsung.com','김보현':'bohyeon6601.kim@samsung.com','이지연':'joanna0812.lee@samsung.com','안성진':'sj0206.ahn@samsung.com','안성진2':'heroboy07@hanmail.net'};
+const LUNG={'50601-00770':{model:'NT300E5K-K34S',sn:'0N8V91IHB00202E'},'50601-00771':{model:'NT270E5R-KD1S',sn:'JKGK91KFC00009R'},'50601-00772':{model:'NT270E5R-KD1S',sn:'JKGK91KFC00410Y'},'50601-00773':{model:'NT270E5R-KD1S',sn:'JKGK91KFC00281R'},'50601-00774':{model:'NT300E5K-L26W',sn:'0QP191IU100958E'},'50601-00775':{model:'NT300E5X-AD2S',sn:'HxX391RD100005B'},'50601-00776':{model:'NT300E5C-A39S',sn:'JkMM91DF300107K'},'50601-00822':{model:'NT300E5K-K34S',sn:'0N8V91IHB00226K'},'50601-00823':{model:'NT300E5R-KD3A',sn:'0UMN91JJC00115M'},'50601-00863':{model:'NT300E5K-L26W',sn:'0QP191IU201075D'},'50601-00864':{model:'NT300E5K-L26W',sn:'0QP191IJ200766K'},'50601-00871':{model:'NT550EAZ-AD2A',sn:'0WGE91AKC00159Y'},'50601-00872':{model:'NT300E5R-KD3A',sn:'0UMN91CJC00017V'},'50601-00873':{model:'NT300E5X-AD2S',sn:'HxX391PD100015E'},'50601-00949':{model:'NT550EAZ-AD2A',sn:'0WGE91AKC00012H'},'50601-00950':{model:'NT270E5R-KD1S',sn:'JKGK91KFC00319X'},'50601-00951':{model:'NT270E5R-KD1S',sn:'JKGK91KFC00086Z'},'50601-00964':{model:'NT300E5K-L26W',sn:'0QP191GJ100332Z'},'50601-00965':{model:'NT300E5K-L26W',sn:'0QP191AJ101068A'},'50601-00966':{model:'NT550EAZ-AD2A',sn:'0WGE91AK800199N'},'50601-00967':{model:'NT550EAZ-AD2A',sn:'0WGE91AKC00042E'},'50601-00968':{model:'NT550EAZ-AD2A',sn:'0WGE91AK900074X'},'50601-00969':{model:'NT550EAZ-AD2A',sn:'0WGE91AKC00039D'},'50601-01533':{model:'NT551XED',sn:'67A29FCX100010E'},'50601-01534':{model:'NT551XED',sn:'67A29FCX100020K'},'50601-01535':{model:'NT551XED',sn:'67A29FCX100006M'},'50601-01536':{model:'NT551XED-K0U/C',sn:'67A29FCX100011T'},'50601-01537':{model:'NT551XED',sn:'67A29FCX100009Y'},'50601-01538':{model:'NT551XED',sn:'67A29FCX100008J'},'50601-01539':{model:'NT551XED',sn:'67A29FCX100025N'},'50601-01632':{model:'NT751XGK-K03/C',sn:'KYPD99YY90000BH'},'50601-01633':{model:'DM501TGA',sn:'L0MM99YY7000JRJ'},'50601-01634':{model:'DM501TGA',sn:'L0MM99YY7000A0X'},'50601-01635':{model:'NT751XGK-K03/C',sn:'KYPD99YY90003WB'},'50601-01636':{model:'NT751XGK-K03/C',sn:'KYPD99YY90003P'},'50601-01637':{model:'NT751XGK-K03/C',sn:'KYPD99YY90005F'},'50601-01638':{model:'NT751XGK-K03/C',sn:'KYPD99YY900006'},'50601-01639':{model:'NT751XGK-K03/C',sn:'KYPD99YY90003S'},'50601-01691':{model:'DM501TGA',sn:'KYTN99YX90003AH'},'50601-01686':{model:'DM501TGA',sn:'KYTN99YX900034K'},'50601-01687':{model:'DM501TGA',sn:'KYTK99YXA0000BW'},'50601-01688':{model:'DM501TGA',sn:'KYTK99YXA0000PH'},'50601-01689':{model:'DM501TGA',sn:'KYTK99YXA0000RZ'},'50601-01690':{model:'DM501TGA',sn:'L0MM99YY7000ABV'}};
+const LOCS = ['화성', '2', '3', '4', '5', '6', '평택', '수원', '아산1', '사무실', '의공실', '센터'];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } } };
+let user = ls.get('a_user', null), tab = 'equip', equip = [], supItems = [], supLogs = [], eqFilter = 'mine', eqCat = '', supCat = ls.get('a_supCat', '채혈채뇨'), sel = new Map(), myLog = ls.get('a_mylog', []), pcs = ls.get('a_pcs', []), pcErr = '';
+// 물품 스크립트 웹 앱 주소(…/exec). 여기에 넣어 두면 새 폰에서도 [설정] 없이 바로 됨(A 전용 가입·로그인도 이 주소를 씀)
+const SUP_API = '';
+// 물품 스크립트는 모든 팀이 하나를 같이 씀(소모품 시트 하나 · 팀별 탭) — 요청마다 팀을 함께 보냄(post·list)
+const supApi = () => ls.get('a_supApi', '') || SUP_API;
+const setSupApi = v => ls.set('a_supApi', v);
+const locLabel = l => /^[2-6]$/.test(l) ? l + '팀' : l;
+const today = () => { const d = new Date(); return String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0'); };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+// ---------- 서버 ----------
+// Apps Script는 본문을 text/plain으로 보내야(사전 요청 없이) 다른 주소에서도 받음 — B와 같은 방식
+async function post(url, body) {
+  if (url && url === supApi() && body && !body.team) body = Object.assign({ team: TEAM }, body);  // 물품 스크립트에만 우리 팀
+  const r = await fetch(url, { method: 'POST', body: JSON.stringify(body) });
+  const j = await r.json(); return j;
+}
+async function getJ(url) { const r = await fetch(url, { cache: 'no-store' }); return r.json(); }
+
+// 전파가 끊겼을 때 모아 두었다가 연결되면 보냄(같은 요청ID라 두 번 기록되지 않음 — 물품만. 장비는 B 서버가 중복을 못 막아 바로 보낼 때만)
+let queue = ls.get('a_queue', []);
+function saveQ() { ls.set('a_queue', queue); showNet(); }
+function showNet() { const n = $('#net'); const off = !navigator.onLine; n.textContent = off ? `오프라인 — 물품 기록 ${queue.length}건을 모아 두었다가 연결되면 보냅니다` : queue.length ? `보내는 중… 남은 물품 기록 ${queue.length}건` : ''; n.classList.toggle('on', off || !!queue.length); }
+async function flushQ() {
+  if (!navigator.onLine || !queue.length || !supApi()) { showNet(); return; }
+  const rest = [];
+  for (const q of queue) { try { const j = await post(supApi(), q); if (!j.success && !j.short) rest.push(q); else if (!j.success && j.short) toast(`${q.item}: ${j.error} — 기록하지 않음`); } catch { rest.push(q); } }
+  queue = rest; saveQ(); if (!rest.length) loadSup(true);
+}
+addEventListener('online', flushQ); addEventListener('offline', showNet);
+
+// ---------- 로그인(B와 같은 사번·비밀번호) ----------
+async function login() {
+  const id = $('#lgId').value.trim(), pw = $('#lgPw').value; $('#lgErr').textContent = '';
+  if (!id || !pw) { $('#lgErr').textContent = '사번과 비밀번호를 입력하세요'; return; }
+  $('#lgGo').disabled = true; $('#lgGo').textContent = '확인 중…';
+  try {
+    // B 먼저, 안 되면 A 전용 계정(물품 시트 A_사용자)
+    let j = await post(EQUIP_API, { action: 'login', empId: id, pass: pw });
+    if (!j.success && supApi()) { const a = await post(supApi(), { action: 'login', empId: id, pass: pw }).catch(() => null); if (a && a.success) j = a; }
+    if (!j.success) { $('#lgErr').textContent = j.error || '로그인 실패'; return; }
+    // 비밀번호는 저장하지 않음(이름·사번만)
+    user = { name: j.user.name, empId: String(j.user.empId), team: String(j.user.team || ''), aOnly: !!j.user.aOnly }; ls.set('a_user', user); start();
+  } catch (e) { $('#lgErr').textContent = '서버에 연결하지 못했습니다(' + e.message + ')'; }
+  finally { $('#lgGo').disabled = false; $('#lgGo').textContent = '로그인'; }
+}
+$('#lgGo').onclick = login; $('#lgPw').onkeydown = e => { if (e.key === 'Enter') login(); };
+// A에만 가입: 물품 시트 A_사용자 탭에만 저장(B 사용자 목록에는 안 나타남)
+$('#lgJoin').onclick = () => {
+  openSheet(`<h2>A에만 가입</h2><div class="sub">장비관리(B)에 이미 가입했다면 가입하지 말고 B 사번·비밀번호로 로그인하세요.</div>
+  ${supApi() ? '' : '<label class="f">물품 웹 앱 주소(관리자에게 받기)</label><input id="jApi" class="inp" placeholder="https://script.google.com/macros/s/…/exec">'}
+  <label class="f">사번</label><input id="jId" class="inp" inputmode="numeric"><label class="f">이름</label><input id="jName" class="inp"><label class="f">비밀번호(4자 이상)</label><input id="jPw" class="inp" type="password"><label class="f">비밀번호 확인</label><input id="jPw2" class="inp" type="password">
+  <div class="err" id="jErr"></div><div class="row2"><button class="btn gray" data-close>취소</button><button class="btn pri" id="jGo">가입</button></div>`);
+  $('#jGo').onclick = async () => {
+    const err = m => { $('#jErr').textContent = m; };
+    if ($('#jApi')) { const v = $('#jApi').value.trim(); if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(v) || v === EQUIP_API) return err('물품 웹 앱 주소를 확인하세요'); setSupApi(v); }
+    const id = $('#jId').value.trim(), name = $('#jName').value.trim(), pw = $('#jPw').value;
+    if (pw !== $('#jPw2').value) return err('비밀번호 확인이 다릅니다');
+    $('#jGo').disabled = true;
+    try {
+      // B에 이미 있는 사번이면 막음(B 로그인이 되는 사람은 B로)
+      const b = await post(EQUIP_API, { action: 'login', empId: id, pass: pw }).catch(() => null);
+      if (b && b.success) return err('장비관리(B)에 가입된 사번입니다. B 비밀번호로 로그인하세요');
+      const j = await post(supApi(), { action: 'signup', empId: id, name, pass: pw });
+      if (!j.success) return err(j.error || '가입 실패');
+      user = { name: j.user.name, empId: j.user.empId, team: TEAM, aOnly: true }; ls.set('a_user', user); closeSheet(); toast('가입했습니다'); start();
+    } catch (e) { err('서버에 연결하지 못했습니다(' + e.message + ')'); } finally { if ($('#jGo')) $('#jGo').disabled = false; }
+  };
+};
+
+function start() {
+  $('#loginView').hidden = true; $('#appView').hidden = false; $('#teamN').textContent = TEAMN;
+  $('#who').textContent = `${user.name} · ${user.empId}`;
+  // A에만 가입한 사람은 장비를 못 건드림(2026-11-23 사용자) — 장비 탭을 숨기고 물품으로
+  document.querySelector('.tabs [data-t="equip"]').hidden = !!user.aOnly;
+  showNet(); setTab(user.aOnly && ls.get('a_tab', 'equip') === 'equip' ? 'sup' : ls.get('a_tab', 'equip')); loadEquip(false); loadSup(false); flushQ();
+}
+
+// ---------- 장비(B와 같은 데이터) ----------
+// B의 위치 읽기 그대로: '화성 보유 (11/20)' → 화성, '1팀'도 화성
+function parseLoc(row) {
+  const val = String(row.location || '').trim(); if (!val) return { loc: '미선택', date: '' };
+  const dm = val.match(/\((\d{1,2})\/(\d{1,2})\)/), date = dm ? dm[1].padStart(2, '0') + '/' + dm[2].padStart(2, '0') : '';
+  const c = val.replace(/\(.*?\)/g, '').trim(); let loc = '미선택';
+  for (const k of ['아산1', '화성', '평택', '수원', '사무실', '센터', '의공실']) if (c.includes(k)) { loc = k; break; }
+  if (loc === '미선택') { if (c.includes('1팀') || c === '1') loc = '화성'; else { const m = c.match(/(?:^|[^\d])([2-6])(?:팀|[^\d]|$)/); loc = m ? m[1] : (c || '미선택'); } }
+  return { loc, date };
+}
+async function loadEquip(force) {
+  const c = ls.get('a_eqCache', null);
+  if (!force && c && Date.now() - c.t < 10 * 60000) { equip = c.d; render(); return; }
+  if (tab === 'equip') busy('장비 불러오는 중…');
+  try { const j = await getJ(EQUIP_API + '?action=generateAll&t=' + Date.now()); if (j.equipment) { equip = j.equipment; ls.set('a_eqCache', { t: Date.now(), d: equip }); } }
+  catch (e) { if (c) equip = c.d; toast('장비 목록을 새로 받지 못해 저장된 목록을 보여 줍니다'); }
+  loadPcs(force);
+  render();
+}
+// PC·네트워크(IP·MAC) — A에만(B 장비 목록은 그대로). 공개 앱에 넣지 않고 물품 시트 'A_PC정보' 탭에서 받음(2026-11-25 사용자)
+async function loadPcs(force) {
+  if (!supApi() || (!force && pcs.length && Date.now() - ls.get('a_pcsT', 0) < 10 * 60000)) return;
+  // 실패 이유를 화면에 그대로(2026-11-26: 'A_PC정보 탭이 없거나 비어 있습니다'만 떠서 원인을 모름 — 스크립트를 새 버전으로 배포 안 하면 '알 수 없는 요청: pcList')
+  try { const j = await getJ(supApi() + '?action=pcList&team=' + encodeURIComponent(TEAM) + '&t=' + Date.now()); pcErr = j.success ? '' : (j.error || '알 수 없는 오류'); if (j.success) { pcs = j.pcs || []; ls.set('a_pcs', pcs); ls.set('a_pcsT', Date.now()); } }
+  catch (e) { pcErr = '물품 웹 앱에 연결하지 못했습니다'; }
+  if (tab === 'equip') renderEquip();
+}
+// B 장비와 같은 것(자산번호·S/N이 같음)이면 그 카드에 IP·MAC를 붙여 보여 줌
+const normSn = s => String(s || '').replace(/[^0-9A-Za-z]/g, '').toUpperCase();
+function pcOf(r) { const a = normSn(r.assetNo), s = normSn(r.serial); return pcs.find(p => (a && normSn(p['자산번호']) === a) || (s && s.length > 4 && normSn(p['S/N']).includes(s))); }
+function renderPcs() {
+  const q = (($('#eqQ') || {}).value || '').toLowerCase();
+  const rows = pcs.filter(p => !eqCat || p['종류'] === eqCat).filter(p => !q || Object.values(p).join(' ').toLowerCase().includes(q));
+  const cats = [...new Set(pcs.map(p => p['종류']).filter(Boolean))];
+  return `<div class="seg wrap"><button data-c="" class="${!eqCat ? 'on' : ''}">전체</button>${cats.map(c => `<button data-c="${esc(c)}" class="${eqCat === c ? 'on' : ''}">${esc(c)} ${pcs.filter(p => p['종류'] === c).length}</button>`).join('')}</div>
+  ${rows.length ? rows.map(p => { const inB = equip.some(r => pcOf(r) === p), st = p['상태'] || '';
+    return `<div class="card"><div class="t"><div class="n">${esc(p['위치'] || '-')} · ${esc(p['종류'] || '')}${p['OS'] ? ' (' + esc(p['OS']) + ')' : ''}</div>
+    <div class="s">IP <b>${esc(p['IP'] || '없음')}</b> · MAC <b>${esc(p['MAC'] || '-')}</b></div>
+    <div class="s">${[p['제조사'], p['모델명'], p['S/N'] ? 'S/N ' + p['S/N'] : '', p['자산번호'] ? '자산 ' + p['자산번호'] : ''].filter(Boolean).map(esc).join(' · ')}${inB ? ' · <span style="color:var(--mut)">장비 목록에도 있음</span>' : ''}</div>
+    ${st || p['반환예정'] || p['특이사항'] ? `<div class="memo" style="color:${/반납|폐기|교체|회수|안보임/.test(st + p['반환예정']) ? 'var(--warn)' : 'var(--mut)'}">${esc([st, p['반환예정'], p['특이사항']].filter(Boolean).join(' · '))}</div>` : ''}</div></div>`; }).join('')
+    : `<div class="empty">${pcs.length ? '해당 PC가 없습니다' : (!supApi() ? '[설정]에서 물품 웹 앱 주소를 넣으면 보입니다' : /pcList/.test(pcErr) ? '물품 스크립트가 옛 버전입니다 — Apps Script에서 배포 → 배포 관리 → 수정 → 새 버전으로 다시 배포하세요' : pcErr ? '불러오지 못함: ' + esc(pcErr) : '물품 시트에 A_PC정보 탭이 없거나 비어 있습니다 (탭 이름 정확히 A_PC정보, A1부터 붙여 넣기)')}</div>`}`;
+}
+function eqRows() {
+  const q = ($('#eqQ') || {}).value || '';
+  return equip.map((r, i) => ({ r, i, p: parseLoc(r), key: r.assetNo || 'idx-' + i }))
+    .filter(x => eqFilter === 'mine' ? x.p.loc === TEAM : eqFilter === 'coming' ? new RegExp(TEAM + '\\s*수령예정').test(String(x.r.currentDetail || '') + ' ' + String(x.r.location || '')) : x.p.loc !== TEAM)
+    .filter(x => !eqCat || x.r.category === eqCat)
+    .filter(x => !q || [x.r.assetNo, x.r.category, x.r.model, x.r.serial, x.r.name, x.p.loc].join(' ').toLowerCase().includes(q.toLowerCase()));
+}
+function renderEquip() {
+  const mineN = equip.filter(r => parseLoc(r).loc === TEAM).length;
+  const base = equip.filter(r => eqFilter === 'mine' ? parseLoc(r).loc === TEAM : parseLoc(r).loc !== TEAM);
+  const cats = [...new Set(base.map(r => r.category).filter(c => c && !String(c).includes('설문지')))].sort();
+  const rows = eqRows();
+  const segH = `<div class="seg"><button data-f="mine" class="${eqFilter === 'mine' ? 'on' : ''}">${TEAMN} 보유 ${mineN}</button><button data-f="other" class="${eqFilter === 'other' ? 'on' : ''}">다른 곳에서 받기</button><button data-f="pc" class="${eqFilter === 'pc' ? 'on' : ''}">PC·IP ${pcs.length}</button></div>
+  <div class="search"><input id="eqQ" type="search" placeholder="${eqFilter === 'pc' ? '위치 · IP · MAC · 모델 · S/N 검색' : '자산번호 · 장비 · 모델 · S/N 검색'}" value="${esc(($('#eqQ') || {}).value || '')}"></div>`;
+  if (eqFilter === 'pc') { $('#main').innerHTML = segH + renderPcs(); $('#eqQ').oninput = () => { const pos = $('#eqQ').selectionStart; renderEquip(); const i = $('#eqQ'); i.focus(); i.setSelectionRange(pos, pos); }; updateBar(); return; }
+  $('#main').innerHTML = `${segH}
+  ${rows.length ? `<div style="display:flex;align-items:center;gap:8px;margin:-2px 2px 8px"><button class="btn gray" id="eqAll" style="padding:7px 12px;font-size:13px">${rows.every(x => sel.has(x.key)) ? '☑ 전체 해제' : '☐ 전체 선택'}</button><span style="font-size:13px;color:var(--mut)">${rows.length}대 중 ${rows.filter(x => sel.has(x.key)).length}대 선택</span></div>` : ''}
+  <div class="seg wrap"><button data-c="" class="${!eqCat ? 'on' : ''}">전체</button>${cats.map(c => `<button data-c="${esc(c)}" class="${eqCat === c ? 'on' : ''}">${esc(c)} ${base.filter(r => r.category === c).length}</button>`).join('')}</div>
+  ${rows.length ? rows.map(x => { const memo = String(x.r.currentDetail || '').split('/').map(s => s.trim()).filter(Boolean).pop() || '특이사항 없음';
+    // 체크칸은 앞으로, 오른쪽엔 한 대 바로 처리 버튼(화성 보유 = 반납, 다른 곳 = 수령) — 2026-11-23 사용자
+    return `<div class="card ${sel.has(x.key) ? 'sel' : ''}" data-k="${esc(x.key)}"><div class="ck">${sel.has(x.key) ? '☑' : '☐'}</div><div class="t"><div class="n">${esc(x.r.category)} · ${esc(x.r.assetNo || '-')}</div><div class="s">${esc(locLabel(x.p.loc))}${x.p.date ? ' (' + esc(x.p.date) + ')' : ''}${x.r.model ? ' · ' + esc(x.r.model) : ''}${x.r.serial ? ' · S/N ' + esc(x.r.serial) : ''}${(pc => pc ? ' · IP <b>' + esc(pc['IP'] || '없음') + '</b> · MAC ' + esc(pc['MAC'] || '-') : '')(pcOf(x.r))}</div><div class="memo" style="color:${/없음|이상\s*없/.test(memo) ? 'var(--mut)' : 'var(--warn)'}">${esc(memo)}</div></div>${eqFilter === 'mine' ? `<button class="btn out" data-ea="반납" data-k1="${esc(x.key)}">반납</button>` : `<button class="btn in" data-ea="수령" data-k1="${esc(x.key)}">수령</button>`}</div>`; }).join('')
+    : `<div class="empty">${equip.length ? '해당 장비가 없습니다' : '장비 목록을 불러오는 중…'}</div>`}`;
+  if ($('#eqAll')) $('#eqAll').onclick = () => { const all = rows.every(x => sel.has(x.key)); rows.forEach(x => all ? sel.delete(x.key) : sel.set(x.key, x)); renderEquip(); };
+  $('#eqQ').oninput = () => { const v = $('#eqQ').value, pos = $('#eqQ').selectionStart; renderEquip(); const i = $('#eqQ'); i.focus(); i.setSelectionRange(pos, pos); };
+  updateBar();
+}
+// 아래 띠: 장비 = 'n대 선택 [해제][작업]' · 물품(여러 개 한 번에) = 'n개 물품 [수령][사용]'
+function updateBar() {
+  const eq = tab === 'equip' && sel.size, sp = tab === 'sup' && cartMode && cart.size;
+  $('#bar').classList.toggle('on', !!(eq || sp));
+  $('#barMail').hidden = !eq;
+  if (eq) { $('#barTxt').textContent = `${sel.size}대 선택`; $('#barClear').textContent = '해제'; $('#barClear').className = 'btn gray'; $('#barGo').textContent = '작업'; $('#barGo').className = 'btn pri'; }
+  if (sp) { $('#barTxt').textContent = `${cart.size}개 물품`; $('#barClear').textContent = '창고'; $('#barClear').className = 'btn wh'; $('#barGo').textContent = '− 사용'; $('#barGo').className = 'btn out'; }
+}
+$('#main').addEventListener('click', e => {
+  const f = e.target.closest('[data-f]'); if (f) { eqFilter = f.dataset.f; eqCat = ''; sel.clear(); renderEquip(); return; }
+  const c = e.target.closest('[data-c]'); if (c && tab === 'equip') { eqCat = c.dataset.c; renderEquip(); return; }
+  const ea = e.target.closest('[data-ea]'); if (ea && tab === 'equip') { const x = eqRows().find(y => y.key === ea.dataset.k1); if (x) eqActionSheet([x]); return; }
+  const card = e.target.closest('.card[data-k]'); if (card && tab === 'equip') { const k = card.dataset.k; const x = eqRows().find(y => y.key === k); if (!x) return; if (sel.has(k)) sel.delete(k); else sel.set(k, x); renderEquip(); }
+});
+$('#barClear').onclick = () => { if (tab === 'sup') return cartPick(); sel.clear(); renderEquip(); };
+$('#barGo').onclick = () => { if (tab === 'sup') return cartGo('사용'); eqActionSheet(); };
+
+// 장비 작업: 화성 보유 → 보유 확인·반납 / 다른 곳 → 수령(지금 받음)·수령예정
+function eqActionSheet(one) {
+  if (user.aOnly) return toast('A에만 가입한 계정은 장비를 등록할 수 없습니다');
+  const mine = eqFilter === 'mine', items = one || [...sel.values()];
+  // 2026-11-23 사용자: 화성 보유는 반납만, 다른 곳에서 받기는 수령만
+  const acts = mine ? [['반납', '사무실·의공실로 돌려보냄']] : [['수령', '지금 ' + TEAMN + '(으)로 받음']];
+  openSheet(`<h2>장비 ${items.length}대</h2><div class="sub">${items.slice(0, 6).map(x => esc(x.r.category + ' ' + (x.r.assetNo || ''))).join(', ')}${items.length > 6 ? ' 외 ' + (items.length - 6) + '대' : ''}</div>
+  <label class="f">작업</label><div class="opts" id="eqAct">${acts.map(([a, d], i) => `<button data-a="${a}" class="${i ? '' : 'on'}" title="${d}">${a}</button>`).join('')}</div>
+  <div id="rsnBox" hidden><label class="f">반납 사유</label><div class="opts" id="eqRsn">${['장비점검', '의공실', '팀해체', '기타'].map(r => `<button data-r="${r}">${r}</button>`).join('')}</div><input id="rsnEtc" class="inp" placeholder="기타 사유" hidden style="margin-top:6px"></div>
+  <label class="f">특이사항</label><div class="opts" id="eqMemoOpt"><button data-m="" class="on">특이사항 없음</button><button data-m="1">있음</button></div><input id="eqMemo" class="inp" placeholder="특이사항 입력" hidden style="margin-top:6px">
+  <div class="row2"><button class="btn gray" data-close>취소</button><button class="btn pri" id="eqGo">등록</button></div>`);
+  let act = acts[0][0], rsn = '', hasMemo = false;
+  if (act === '반납') $('#rsnBox').hidden = false;
+  const pick = (box, attr, fn) => box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; box.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); fn(b.dataset[attr]); });
+  pick($('#eqAct'), 'a', a => { act = a; $('#rsnBox').hidden = a !== '반납'; });
+  pick($('#eqRsn'), 'r', r => { rsn = r; $('#rsnEtc').hidden = r !== '기타'; });
+  pick($('#eqMemoOpt'), 'm', m => { hasMemo = !!m; $('#eqMemo').hidden = !hasMemo; if (hasMemo) $('#eqMemo').focus(); });
+  $('#eqGo').onclick = () => {
+    const memo = hasMemo ? $('#eqMemo').value.trim() : '특이사항 없음';
+    if (hasMemo && !memo) return toast('특이사항을 입력하세요');
+    if (act === '반납' && !rsn) return toast('반납 사유를 고르세요');
+    const rsnTxt = rsn === '기타' ? ($('#rsnEtc').value.trim() || '기타') : rsn;
+    confirmSheet(`장비 ${items.length}대 ${act}`, items.map(x => `${x.r.category} ${x.r.assetNo || ''}`).join('\n') + (act === '반납' ? `\n반납 사유: ${rsnTxt}` : '') + `\n특이사항: ${memo}`, () => sendEquip(act, items, memo, rsn, rsnTxt));
+  };
+}
+// 메일 보내기(B와 같음): 고른 장비를 엑셀(순번·기기명·모델·S/N)로 만들어 받는 사람에게. 보내는 사람 = 로그인한 사람(메일 목록에 없으면 고름)
+function mailSheet() {
+  const items = [...sel.values()]; if (!items.length) return toast('장비를 고르세요');
+  if (!window.XLSX) return toast('엑셀 만들기를 불러오지 못했습니다(인터넷 연결 확인)');
+  let sender = EMAILS[user.name] ? user.name : '';
+  const draw = () => openSheet(`<h2>📧 메일 보내기</h2><div class="sub">장비 ${items.length}대 · ${items.slice(0, 5).map(x => esc(x.r.category + '-' + (x.r.assetNo || ''))).join(', ')}${items.length > 5 ? ' 외' : ''}</div>
+    ${sender ? `<div class="hint" style="color:var(--ok);font-weight:700">보내는 사람: ${esc(sender)}</div><label class="f">받는 사람</label>` : '<label class="f">보내는 사람</label>'}
+    <div class="opts" id="mlBox">${Object.keys(EMAILS).map(n => `<button data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>
+    <div class="row2"><button class="btn gray" data-close>닫기</button></div>`);
+  draw();
+  $('#sheet').addEventListener('click', async function h(e) {
+    const b = e.target.closest('#mlBox [data-n]'); if (!b) return;
+    if (!sender) { sender = b.dataset.n; draw(); return; }
+    $('#sheet').removeEventListener('click', h);
+    const to = b.dataset.n; busy('메일 보내는 중…');
+    try {
+      const { b64, fileName } = eqXlsx(items);
+      await fetch(MAIL_API, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ recipient: EMAILS[to], sender: EMAILS[sender], senderName: sender, locationName: eqFilter === 'mine' ? TEAM : (eqCat || '장비'), excelBase64: b64, fileName }) });
+      addMy({ at: new Date().toISOString(), kind: '장비', text: `메일 ${sender} → ${to} · ${items.length}대` });
+      sel.clear(); renderEquip(); closeSheet(); toast(`메일 보냄: ${sender} → ${to}`);
+    } catch (err) { toast('메일 보내기 실패: ' + err.message); } finally { done(); }
+  });
+}
+$('#barMail').onclick = mailSheet;
+// 장비 목록 엑셀(B와 같은 칸: 순번·기기명·모델·S/N, 폐활량은 모델·S/N 표) — 메일 보내기·반납/수령 자동 메일이 같이 씀
+function eqXlsx(items) {
+  const rows = items.map((x, i) => { const L = x.r.category === '폐활량' && LUNG[x.r.assetNo]; return { '순번': i + 1, '기기명': x.r.name || (x.r.category + ' ' + (x.r.assetNo || '')), '모델': L ? L.model : (x.r.model || ''), 'S/N': L ? L.sn : (x.r.serial || '') }; });
+  const ws = XLSX.utils.json_to_sheet(rows); ws['!cols'] = [{ wch: 8 }, { wch: 40 }, { wch: 25 }, { wch: 28 }];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, '장비목록');
+  return { b64: XLSX.write(wb, { bookType: 'xlsx', type: 'base64' }), fileName: '장비목록_' + items.length + '개_' + new Date().toISOString().slice(0, 10) + '.xlsx' };
+}
+// 반납·수령을 등록하면 장비 목록 엑셀을 알림 받는 사람(물품 스크립트 PICK_NOTIFY)에게 자동 메일(2026-11-24 사용자). 실패해도 등록은 그대로
+async function equipAutoMail(act, items, memo) {
+  if (!supApi() || !window.XLSX) return;
+  try { const { b64, fileName } = eqXlsx(items); const j = await post(supApi(), { action: 'equipMail', act, user: user.name, memo: memo === '특이사항 없음' ? '' : memo, items: items.map(x => `${x.r.category} ${x.r.assetNo || ''}`), b64, fileName }); if (j && j.success) toast(`장비 ${act} 메일을 보냈습니다`); }
+  catch (e) { }
+}
+// B와 같은 기록 형식(같아야 장비 스프레드시트·B 화면에 그대로 들어감)
+async function sendEquip(act, items, memo, rsn, rsnTxt) {
+  if (user.aOnly) return toast('A에만 가입한 계정은 장비를 등록할 수 없습니다');
+  if (!navigator.onLine) return toast('오프라인 — 장비는 연결된 뒤 등록하세요');
+  const nm = user.name, d = today();
+  const entries = items.map(x => {
+    let newLoc = TEAM, cell = `${TEAM} ${act} (${nm} - ${memo})`;
+    if (act === '반납') { newLoc = rsn === '의공실' ? '의공실' : '사무실'; cell = `${TEAM} 반납 (반납사유-${rsnTxt}/${nm} - ${memo})`; }
+    if (act === '수령예정') { newLoc = locLabel(x.p.loc); cell = `${TEAM} 수령예정 (${nm} - ${memo})`; }  // 장비는 아직 지금 자리
+    return { category: x.r.category, assetNo: x.r.assetNo, newLocation: `${locLabel(newLoc)} (${d})`, cellValue: cell };
+  });
+  busy('등록 중…');
+  try {
+    const j = await post(EQUIP_API, { action: 'update', entries });
+    if (!j.success) { done(); return toast('등록 실패: ' + (j.error || '')); }
+    addMy({ at: new Date().toISOString(), kind: '장비', text: `${act} ${items.length}대 · ${items.map(x => x.r.assetNo).join(', ')}` });
+    sel.clear(); closeSheet(); toast(`장비 ${items.length}대 ${act} 등록 완료`); loadEquip(true); equipAutoMail(act, items, memo);
+  } catch (e) { toast('등록 실패: ' + e.message); } finally { done(); }
+}
+
+// ---------- 물품(화성 창고) ----------
+// 화면: 재고(목록 · 여러 개 한 번에) · 부족·발주 · 재고 실사 · 월 보고서. 물품 이름을 누르면 상세(사용 추이 · 기록). 재고·부족·발주·보고서는 모두 화성 창고 기준
+let supPicks = [];
+let supView = ls.get('a_supView', 'stock'), cart = new Map(), cartMode = false, supToday = '';
+// 파트: 물품 시트(공용물품 탭) 칸 색 그대로(2026-11-23). 파랑=채혈채뇨 노랑=청력 회색=폐활량 분홍=심전도 흰색=공용, 초록(HRV)은 없어져 숨김
+const nmKey = s => String(s || '').replace(/\s+/g, '').toLowerCase();
+const PARTS = ['채혈채뇨', '청력', '폐활량', '심전도', '공용'], PART_OF = {};
+[['채혈채뇨', '손소독제|알콜솜 (200매)|알콜솜 (100매)|PLAIN|SST|EDTA|Heparin|Sod.citrate|Pronto Holder|Tourniquet|니들폐기물통|니들 21G|니들 22G|Luer adapter|Scalp Vein 23G|랩|밴드|원형밴드|포비돈|멸균거즈|면반창고 (트랜스포어)|차광백|10종 소변스틱|4종 소변스틱|Cotinine|메디젝 튜브|종이컵|소변 봉투|코니칼튜브|SPUTUM BOTTLE|Transport TUBE (빨강)|CONICAL TUBE|CULTURE SWAB'], ['청력', '기도 헤드셋|골도 헤드셋|기도Y코드 케이블|스위치|부스 연결선|일자 드라이버|용지|중이기기 청소용실'], ['폐활량', '폐활량 필터|코마개|온습도계|HP 63 검정|HP 63 컬러|엡손 검정|엡손 노랑|엡손 빨강|엡손 파랑|화성 HP잉크K506L[흑]|HP잉크K506L[노]|HP잉크K506L[빨]|HP잉크K506L[파]|평택 SL-C515 검|SL-C515 파|SL-C515 빨|SL-C515 노|수원 CLT-K510S 검|CLT-K510S 파|CLT-K510S 빨|CLT-K510S 노|connection tubing flowhead|end cap flowhead|meshes flow conditionning|cone flowhead|fleisch element|body flowhead|고무호스|보정기 어뎁터(ㄱ자)|Silicone Sleeve|Silicone Adapter|Pneumotach plastic PT 36|빈투스 그물망|빈투스 고무링|빈투스 플로우헤드'], ['심전도', 'EKG 상체 접지|EKG 우측손목 접지|EKG 좌측손목 접지|EKG 우측발목 접지|EKG 좌측발목 접지|베개방수커버|침대 위생커버|EKG 용지|EKG limb leadwire|EKG chest leadwire|베드'], ['공용', '허브usb|가림막|냉장고']].forEach(([p, s]) => s.split('|').forEach(n => PART_OF[nmKey(n)] = p));
+// 목록에 없는 새 물품은 이름으로 파트 추정
+const PART_KW = [['심전도', /ekg|ecg|심전도|leadwire|접지|베개|침대|베드/i], ['청력', /헤드셋|청력|중이|부스|오디오|audio/i], ['폐활량', /폐활량|flowhead|fleisch|pneumotach|빈투스|vyntus|코마개|필터|silicone|보정기|고무호스|온습도|잉크|hp|엡손|sl-c|clt-|토너/i], ['채혈채뇨', /채혈|채뇨|소변|니들|needle|튜브|tube|sst|edta|plain|heparin|citrate|holder|tourniquet|밴드|알콜|거즈|포비돈|반창고|차광|cotinine|sputum|swab|scalp|luer|컵|랩|소독/i]];
+const guessPart = n => (PART_KW.find(([, re]) => re.test(n)) || [])[0];
+// 시트에 없던 물품(팀재고 등)은 서버 분류, 그것도 없으면 '기타'. '베드 (심전도)'처럼 예전에 따로 생긴 줄은 숨김
+function fixParts(list) { const names = new Set(list.map(x => nmKey(x.name))); return list.filter(x => { const n = nmKey(x.name); if (/^hrv/.test(n)) return false; const d = String(x.name).trim().match(/^(.+?)\s*\((심전도|채혈채뇨|청력|폐활량|공용)\)$/); if (d && names.has(nmKey(d[1]))) return false; return true; }).map(x => Object.assign(x, { cat: PART_OF[nmKey(x.name)] || guessPart(x.name) || (/채혈|채뇨/.test(x.cat) ? '채혈채뇨' : x.cat) || '기타' })); }
+async function loadSup(force) {
+  if (!supApi()) { render(); return; }
+  const c = ls.get('a_supCache', null);
+  if (!force && c && Date.now() - c.t < 5 * 60000) { supItems = fixParts(c.d.items); supLogs = c.d.logs; supPicks = c.d.picks || []; supToday = c.d.today || ''; render(); }
+  try { const j = await getJ(supApi() + '?action=list&team=' + encodeURIComponent(TEAM) + '&t=' + Date.now()); if (j.success) { supItems = fixParts(j.items); supLogs = j.logs; supPicks = j.picks || []; pickAlert(); supToday = j.today || ''; ls.set('a_supCache', { t: Date.now(), d: { items: supItems, logs: supLogs, picks: supPicks, today: supToday } }); } else toast(j.error === 'Unknown action' || supApi() === EQUIP_API ? '물품 스크립트가 아닌 다른 스크립트(장비 B)가 응답했습니다. 물품 코드는 장비 프로젝트가 아니라 새 Apps Script 프로젝트에 따로 넣어 배포하세요' : '물품: ' + (j.error || '응답 이상')); }
+  catch { if (c) { supItems = fixParts(c.d.items); supLogs = c.d.logs; } }
+  render();
+}
+const unitsOf = it => [it.unit].concat(it.bx ? ['BX'] : [], it.pk ? ['PK'] : []).filter((u, i, a) => a.indexOf(u) === i);
+const fOf = (it, u) => u === it.unit ? 1 : u === 'BX' ? it.bx : u === 'PK' ? it.pk : 0;
+// 재고 보기: 기본단위 총수 → '2BX 15EA'
+function fmtStock(it, n) {
+  const u = it.unit; if (!n) return `0${u}`;
+  const neg = n < 0; n = Math.abs(n); const parts = [];
+  if (it.bx > 1 && n >= it.bx) { parts.push(Math.floor(n / it.bx) + 'BX'); n %= it.bx; }
+  if (it.pk > 1 && n >= it.pk && it.pk !== it.bx) { parts.push(Math.floor(n / it.pk) + 'PK'); n %= it.pk; }
+  if (n || !parts.length) parts.push(+n.toFixed(2) + u);
+  return (neg ? '−' : '') + parts.join(' ');
+}
+// 부족 기준(2026-11-24 사용자): 물품 수정에서 최소 재고를 정했으면 그것, 아니면 BX로 세는 물품 5BX 미만 · PK·EA 물품 10개 미만
+const lowLine = x => x.min ? { n: x.min, t: x.min + x.unit } : (x.unit === 'BX' ? { n: 5, t: '5BX' } : x.bx ? { n: 5 * x.bx, t: '5BX' } : { n: 10, t: '10' + x.unit });
+const isLow = x => x.stock < lowLine(x).n;
+function badges(x) {
+  const b = [];
+  if (isLow(x)) b.push(`<span class="bd bad">⚠ 부족(${esc(lowLine(x).t)} 미만)</span>`);
+  if (x.daysLeft != null && x.stock > 0) b.push(`<span class="bd ${x.daysLeft <= 7 ? 'bad' : x.daysLeft <= 14 ? 'warn' : ''}">약 ${x.daysLeft}일분</span>`);
+  return b.join('');
+}
+// 화면 두 개(2026-11-23 사용자): 재고 · 창고에서 챙길 물품(재고 실사·월 보고서는 뺌)
+function renderSup() {
+  if (!supApi()) { $('#main').innerHTML = `<div class="box"><h3>물품 시트 연결이 필요합니다</h3><div class="hint">물품 스크립트를 배포한 뒤 받은 웹 앱 주소를 [설정]에 붙여 넣으세요(설치_순서.txt).</div><button class="btn pri" style="margin-top:10px" onclick="settings()">설정 열기</button></div>`; return; }
+  if (supView !== 'pick') supView = 'stock';
+  const pn = supPicks.filter(p => !p.done).length;
+  const head = `<div class="seg big">${[['stock', '재고'], ['pick', '창고에서 챙길 물품' + (pn ? ` <b class="cnt">${pn}</b>` : '')]].map(([k, l]) => `<button data-sv="${k}" class="${supView === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  (supView === 'pick' ? renderPick : renderStock)(head);
+}
+function renderStock(head) {
+  const q = ($('#supQ') || {}).value || '', favs = ls.get('a_fav', []);
+  const cats = PARTS.concat([...new Set(supItems.map(x => x.cat))].filter(c => c && !PARTS.includes(c)));
+  const fl = { __fav: x => favs.includes(x.name), __low: isLow };
+  // 검색어가 있으면 모든 파트에서 찾음
+  let rows = supItems.filter(x => q ? (x.name + ' ' + x.cat).toLowerCase().includes(q.toLowerCase()) : (fl[supCat] ? fl[supCat](x) : x.cat === supCat));
+  // 즐겨찾기 → 최근 쓴 것 → 이름
+  const recent = {}; supLogs.forEach((l, i) => { if (!(l.name in recent)) recent[l.name] = i; });
+  rows.sort((a, b) => (favs.includes(b.name) - favs.includes(a.name)) || ((recent[a.name] ?? 1e9) - (recent[b.name] ?? 1e9)) || a.name.localeCompare(b.name, 'ko'));
+  const lowN = supItems.filter(isLow).length;
+  // 챙길 물품에 이미 올라간 수량(대기 중)
+  const want = {}; supPicks.forEach(p => { if (!p.done) want[p.name] = (want[p.name] ? want[p.name] + ', ' : '') + p.qty + p.unit; });
+  $('#main').innerHTML = head + `<div class="search"><input id="supQ" type="search" placeholder="물품 · 분류 검색" value="${esc(q)}"><button class="btn ${cartMode ? 'pri' : 'gray'}" id="cartTg" style="white-space:nowrap">${cartMode ? '한 번에 ✓' : '여러 개 한 번에'}</button></div>
+  <div class="seg wrap"><button data-sc="__fav" class="${supCat === '__fav' ? 'on' : ''}">★ 즐겨찾기</button>${cats.map(c => `<button data-sc="${esc(c)}" class="${supCat === c ? 'on' : ''}">${esc(c)} ${supItems.filter(x => x.cat === c).length}</button>`).join('')}${lowN ? `<button data-sc="__low" class="${supCat === '__low' ? 'on' : ''}" style="color:var(--bad)">부족 ${lowN}</button>` : ''}</div>
+  ${rows.length ? rows.map(x => { const fav = favs.includes(x.name), cq = cart.get(x.name);
+    return `<div class="card ${cq ? 'sel' : ''}"><button class="chip" data-fav="${esc(x.name)}" style="background:none;color:${fav ? '#f59e0b' : 'var(--line)'};font-size:22px;padding:0" aria-label="즐겨찾기">★</button>
+    <div class="t" data-detail="${esc(x.name)}" style="cursor:pointer"><div class="n">${esc(x.name)}</div><div class="s">${esc([q ? x.cat : '', x.bx ? '1BX=' + x.bx + x.unit : '', x.pk ? '1PK=' + x.pk + x.unit : ''].filter(Boolean).join(' · '))}</div><div class="stk ${isLow(x) ? 'low' : ''}"><b>${esc(fmtStock(x, x.stock))}</b>${(x.bx || x.pk) && x.stock ? ' <span class="u">(총 ' + x.stock + x.unit + ')</span>' : ''}</div><div class="bds">${badges(x)}${want[x.name] ? `<span class="bd warn">챙길 물품 ${esc(want[x.name])}</span>` : ''}</div></div>
+    ${cartMode ? `<div class="cq"><button data-cm="${esc(x.name)}">−</button><span>${cq ? cq.q + cq.u : '0'}</span><button data-cp="${esc(x.name)}">+</button></div>` : `<div class="mini"><button class="btn out" data-out="${esc(x.name)}">− 사용</button><button class="btn wh" data-pk="${esc(x.name)}">창고</button></div>`}</div>`; }).join('')
+    : `<div class="empty">${supItems.length ? '해당 물품이 없습니다' : '물품 목록을 불러오는 중…'}</div>`}
+  <button class="btn gray" style="width:100%;margin-top:8px" id="addItem">+ 물품 추가 · 수정</button>`;
+  // 부족 물품 한 번에 챙기기(2026-11-24): 부족 버튼을 눌렀을 때 맨 위에
+  if (supCat === '__low' && lowN && !q) { const b = document.createElement('button'); b.className = 'btn wh'; b.style.cssText = 'width:100%;margin:0 0 8px'; b.textContent = `부족한 만큼 모두 창고에서 챙길 물품에 올리기 (${lowN}개)`; b.onclick = lowPick; const seg = $('#main .seg.wrap'); seg.parentNode.insertBefore(b, seg.nextSibling); }
+  $('#supQ').oninput = () => { const pos = $('#supQ').selectionStart; renderSup(); const i = $('#supQ'); i.focus(); i.setSelectionRange(pos, pos); };
+  $('#cartTg').onclick = () => { cartMode = !cartMode; if (!cartMode) cart.clear(); renderSup(); updateBar(); };
+  $('#addItem').onclick = () => itemSheet();
+  updateBar();
+}
+// 창고에서 챙길 물품: [창고]로 올린 것 — 팀이 같이 봄(시트 A_챙길물품). 챙기면 [챙김] → 아래 '챙긴 것'으로
+function renderPick(head) {
+  const wait = supPicks.filter(p => !p.done), done = supPicks.filter(p => p.done).slice(0, 30);
+  const row = p => { const it = supItems.find(x => x.name === p.name);
+    return `<div class="card" style="${p.done ? 'opacity:.6' : ''}"><div class="t"><div class="n" style="${p.done ? 'text-decoration:line-through' : ''}">${esc(p.name)}</div><div class="s">${esc([it ? it.cat : '', p.user + ' · ' + p.at, p.done ? '챙김 ' + p.doneBy + ' · ' + p.doneAt : ''].filter(Boolean).join(' · '))}</div></div>
+    <div class="qty"><b>${esc(p.qty + p.unit)}</b></div>
+    <div class="mini">${p.done ? `<button class="btn gray" data-pu="${esc(p.id)}">되돌리기</button>` : `<button class="btn in" data-pd="${esc(p.id)}">챙김</button><button class="btn gray" data-px="${esc(p.id)}" aria-label="지우기">✕</button>`}</div></div>`; };
+  $('#main').innerHTML = head + `<div class="box"><h3>창고에서 챙길 물품 ${wait.length}개</h3><div class="hint">재고 화면에서 물품 옆 [창고]로 올립니다. 챙겼으면 [챙김] — 그 수량만큼 ${esc(TEAMN)} 창고 재고가 올라갑니다(수령으로 기록). [되돌리기]·✕는 그 수령을 취소합니다.</div></div>
+  ${wait.length ? wait.map(row).join('') : '<div class="empty">챙길 물품이 없습니다</div>'}
+  ${wait.length ? '<div class="row2"><button class="btn gray" id="pkCopy">목록 글로 복사</button></div>' : ''}
+  ${done.length ? `<h3 style="font-size:14px;color:var(--mut);margin:18px 2px 8px">챙긴 것(최근)</h3>${done.map(row).join('')}` : ''}`;
+  if ($('#pkCopy')) $('#pkCopy').onclick = () => copyText(`[${TEAMN} 창고에서 챙길 물품 ${new Date().toLocaleDateString('ko-KR')}]\n` + wait.map(p => `- ${p.name} ${p.qty}${p.unit}`).join('\n'), '복사했습니다(카톡에 붙여 넣기)');
+}
+// [창고]: 개수·단위를 고르고 확인 → 챙길 물품에 올림
+function pickSheet(it) {
+  if (!it) return;
+  const units = unitsOf(it); let unit = ls.get('a_unit_' + it.name, units[0]); if (!units.includes(unit)) unit = units[0];
+  openSheet(`<h2>창고에서 챙길 물품 · ${esc(it.name)}</h2><div class="sub">${esc(TEAMN)} 창고 재고 ${esc(fmtStock(it, it.stock))}</div>
+  ${units.length > 1 ? `<div class="units" id="pUSel">${units.map(u => `<button data-u="${u}" class="${u === unit ? 'on' : ''}">${u}</button>`).join('')}</div>` : ''}
+  <div class="step"><button id="pm" aria-label="빼기">−</button><input id="pv" type="number" inputmode="decimal" min="1" value="1"><button id="pp" aria-label="더하기">+</button></div>
+  <div class="qk">${[5, 10, 20].map(n => `<button data-pq="${n}">+${n}</button>`).join('')}</div>
+  <div class="row2"><button class="btn gray" data-close>취소</button><button class="btn pri" id="pGo">확인</button></div>`);
+  if ($('#pUSel')) $('#pUSel').onclick = e => { const b = e.target.closest('[data-u]'); if (!b) return; unit = b.dataset.u; ls.set('a_unit_' + it.name, unit); $('#pUSel').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); };
+  $('#pm').onclick = () => { $('#pv').value = Math.max(1, (parseFloat($('#pv').value) || 1) - 1); };
+  $('#pp').onclick = () => { $('#pv').value = (parseFloat($('#pv').value) || 0) + 1; };
+  $('#sheet').querySelectorAll('[data-pq]').forEach(b => b.onclick = () => { $('#pv').value = (parseFloat($('#pv').value) || 0) + Number(b.dataset.pq); });
+  $('#pGo').onclick = async () => {
+    const v = parseFloat($('#pv').value); if (!(v > 0)) return toast('개수를 넣으세요');
+    const req = { action: 'pickAdd', id: uid(), item: it.name, qty: v, unit, user: user.name, emp: user.empId };
+    seenPick(req.id);
+    closeSheet(); supPicks.unshift({ id: req.id, name: it.name, qty: v, unit, user: user.name, at: '방금', done: false }); render();
+    try { const j = await post(supApi(), req); if (!j.success) { toast('올리지 못했습니다: ' + j.error); } else toast(`${it.name} ${v}${unit} → 창고에서 챙길 물품`); }
+    catch (e) { toast('올리지 못했습니다(연결)'); }
+    loadSup(true);
+  };
+  setTimeout(() => $('#pv') && $('#pv').select(), 250);
+}
+// 수령 버튼은 뺌(2026-11-23 사용자): [창고] → [챙김]이 재고를 올림. 여러 개 한 번에 → [창고]로 한꺼번에 올림
+async function cartPick() {
+  const es = [...cart.entries()].map(([n, c]) => ({ it: supItems.find(x => x.name === n), q: c.q, u: c.u })).filter(e => e.it);
+  if (!es.length) return;
+  cart.clear(); cartMode = false; updateBar();
+  // 한 번에 보냄 → 알림 메일도 한 통(2026-11-24)
+  const entries = es.map(e => ({ id: uid(), item: e.it.name, qty: e.q, unit: e.u, user: user.name, emp: user.empId }));
+  entries.forEach(x => { seenPick(x.id); supPicks.unshift({ id: x.id, name: x.item, qty: x.qty, unit: x.unit, user: user.name, at: '방금', done: false }); });
+  try { await post(supApi(), { action: 'pickAdd', entries, user: user.name }); } catch { }
+  toast(`${es.length}개 물품 → 창고에서 챙길 물품`); render(); loadSup(true);
+}
+// 새로 올라온 '창고에서 챙길 물품' 팝업(2026-11-24 사용자): 앱이 열려 있는 동안 1분마다 확인. 내가 올린 것·이미 본 것은 빼고
+//  앱을 닫은 사람에게는 물품 스크립트가 메일로 알림(PICK_NOTIFY)
+const seenPick = id => { const s = ls.get('a_pickSeen', []); if (!s.includes(id)) { s.push(id); ls.set('a_pickSeen', s.slice(-300)); } };
+let pickFirst = true;
+function pickAlert() {
+  const s = ls.get('a_pickSeen', []), fresh = supPicks.filter(p => !p.done && !s.includes(p.id) && p.user !== user.name);
+  // 처음 열 때는 지금 있는 것을 '본 것'으로만 표시(쌓여 있던 것으로 팝업이 뜨지 않게) — 위쪽 숫자로는 보임
+  if (pickFirst) { pickFirst = false; supPicks.forEach(p => seenPick(p.id)); return; }
+  if (!fresh.length) return;
+  fresh.forEach(p => seenPick(p.id));
+  try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch { }
+  openSheet(`<h2>📦 창고에서 챙길 물품 ${fresh.length}개 새로 올라옴</h2>${fresh.map(p => `<div class="log"><span style="flex:1"><b>${esc(p.name)}</b> ${esc(p.qty + p.unit)}<br><span class="x">${esc(p.user)} · ${esc(p.at)}</span></span></div>`).join('')}
+  <div class="row2"><button class="btn gray" data-close>닫기</button><button class="btn pri" id="paGo">목록 보기</button></div>`);
+  $('#paGo').onclick = () => { closeSheet(); supView = 'pick'; ls.set('a_supView', 'pick'); setTab('sup'); };
+}
+setInterval(() => { if (user && supApi() && document.visibilityState === 'visible') loadSup(true); }, 60000);
+document.addEventListener('visibilitychange', () => { if (user && supApi() && document.visibilityState === 'visible') loadSup(true); });// 부족 물품마다 기준(5BX·10개 또는 최소 재고)까지 모자란 만큼 — BX 환산이 있으면 BX로 올림. 이미 챙길 물품에 올라간(대기) 물품은 뺌
+function lowPick() {
+  const wait = new Set(supPicks.filter(p => !p.done).map(p => p.name));
+  const es = supItems.filter(x => isLow(x) && !wait.has(x.name)).map(x => { const need = lowLine(x).n - Math.max(0, x.stock); return x.unit !== 'BX' && x.bx ? { it: x, q: Math.ceil(need / x.bx), u: 'BX' } : { it: x, q: Math.ceil(need), u: x.unit }; }).filter(e => e.q > 0);
+  if (!es.length) return toast('올릴 물품이 없습니다(이미 챙길 물품에 올라가 있음)');
+  confirmSheet(`부족한 만큼 창고에서 챙길 물품에 올림 · ${es.length}개`, es.map(e => `${e.it.name} ${e.q}${e.u} (지금 ${fmtStock(e.it, e.it.stock)})`).join('\n'), async () => {
+    closeSheet();
+    const entries = es.map(e => ({ id: uid(), item: e.it.name, qty: e.q, unit: e.u, user: user.name, emp: user.empId }));
+    entries.forEach(x => { seenPick(x.id); supPicks.unshift({ id: x.id, name: x.item, qty: x.qty, unit: x.unit, user: user.name, at: '방금', done: false }); });
+    render();
+    try { const j = await post(supApi(), { action: 'pickAdd', entries, user: user.name }); toast(j.success ? `${entries.length}개 물품을 올렸습니다` : '실패: ' + j.error); } catch { toast('올리지 못했습니다(연결)'); }
+    loadSup(true);
+  });
+}
+async function pickAct(action, id, extra) {
+  const p = supPicks.find(x => x.id === id); if (!p) return;
+  if (action === 'pickDel' && !confirm(`${p.name} ${p.qty}${p.unit}을(를) 목록에서 지울까요?`)) return;
+  // 화면 먼저: 챙김이면 재고 +, 챙김을 되돌리거나 지우면 재고 −(서버도 같은 수량을 수령·취소로 기록)
+  const it = supItems.find(x => x.name === p.name), d = it ? p.qty * (fOf(it, p.unit) || 1) : 0;
+  if (it && p.done && (action === 'pickDel' || !extra.done)) it.stock -= d;
+  if (it && !p.done && action === 'pickDone' && extra.done) it.stock += d;
+  if (action === 'pickDel') supPicks = supPicks.filter(x => x.id !== id); else { p.done = extra.done; p.doneBy = user.name; p.doneAt = '방금'; }
+  render();
+  try { const j = await post(supApi(), Object.assign({ action, id, user: user.name, emp: user.empId }, extra || {})); if (!j.success) toast('실패: ' + j.error); else if (action === 'pickDone' && extra.done && it) toast(`${p.name} ${p.qty}${p.unit} 챙김 → 재고 ${fmtStock(it, it.stock)}`); } catch (e) { toast('실패(연결)'); }
+  loadSup(true);
+}
+function copyText(t, ok) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast(ok), () => { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); toast(ok); } catch { toast('복사하지 못했습니다'); } a.remove(); }); }
+
+$('#main').addEventListener('click', e => {
+  if (tab !== 'sup') return;
+  const sv = e.target.closest('[data-sv]'); if (sv) { supView = sv.dataset.sv; ls.set('a_supView', supView); cart.clear(); cartMode = false; renderSup(); updateBar(); return; }
+  const sc = e.target.closest('[data-sc]'); if (sc) { supCat = sc.dataset.sc; ls.set('a_supCat', supCat); renderSup(); return; }
+  const fv = e.target.closest('[data-fav]'); if (fv) { const f = ls.get('a_fav', []), n = fv.dataset.fav; ls.set('a_fav', f.includes(n) ? f.filter(x => x !== n) : [...f, n]); renderSup(); return; }
+  const dt = e.target.closest('[data-detail]'); if (dt) { detailSheet(supItems.find(x => x.name === dt.dataset.detail)); return; }
+  const cp = e.target.closest('[data-cp],[data-cm]'); if (cp) { const n = cp.dataset.cp || cp.dataset.cm, it = supItems.find(x => x.name === n), c = cart.get(n) || { q: 0, u: ls.get('a_unit_' + n, it.unit) }; if (!unitsOf(it).includes(c.u)) c.u = it.unit; c.q = Math.max(0, c.q + (cp.dataset.cp ? 1 : -1)); if (c.q) cart.set(n, c); else cart.delete(n); renderSup(); return; }
+  const pk = e.target.closest('[data-pk]'); if (pk) { pickSheet(supItems.find(x => x.name === pk.dataset.pk)); return; }
+  const pd = e.target.closest('[data-pd],[data-pu],[data-px]'); if (pd) { if (pd.dataset.px) pickAct('pickDel', pd.dataset.px); else pickAct('pickDone', pd.dataset.pd || pd.dataset.pu, { done: !!pd.dataset.pd }); return; }
+  const a = e.target.closest('[data-in],[data-out]'); if (a) { const name = a.dataset.in || a.dataset.out; qtySheet(supItems.find(x => x.name === name), a.dataset.in ? '수령' : '사용'); }
+});
+// 물품 상세: 화성 창고 재고 · 최근 8주 사용(막대) · 그 물품 기록
+function detailSheet(it) {
+  if (!it) return;
+  const L = supLogs.filter(l => l.name === it.name), wk = Array(8).fill(0), now = Date.now();
+  L.forEach(l => { if (l.cancel || l.type !== '사용' || (l.reason && l.reason !== '검진 사용')) return; const w = Math.floor((now - (l.t || Date.parse(l.at))) / (7 * 864e5)); if (w >= 0 && w < 8) wk[7 - w] += -l.base; });
+  const mx = Math.max(1, ...wk);
+  openSheet(`<h2>${esc(it.name)}</h2><div class="sub">${esc([it.cat, it.bx ? '1BX=' + it.bx + it.unit : '', it.pk ? '1PK=' + it.pk + it.unit : '', it.min ? '최소 ' + it.min + it.unit : ''].filter(Boolean).join(' · '))}</div>
+  <div class="dgrid"><div><span>${esc(TEAMN)} 창고 재고</span><b class="${isLow(it) ? 'low' : ''}">${esc(fmtStock(it, it.stock))}</b>${it.bx || it.pk ? `<small>총 ${it.stock}${it.unit}</small>` : ''}</div><div><span>30일 사용</span><b>${it.used30}${it.unit}</b><small>하루 ${it.perDay ?? (it.used30 / 30).toFixed(1)}${it.unit}</small></div><div><span>남은 기간</span><b>${it.daysLeft != null ? '약 ' + it.daysLeft + '일' : '-'}</b><small>${it.daysLeft != null ? '지금 쓰는 속도로' : '사용 기록 없음'}</small></div></div>
+  <div class="bds" style="margin:6px 0">${badges(it)}</div>
+  <label class="f">주별 사용(최근 8주)</label><div class="bars">${wk.map((v, i) => `<div title="${v}${it.unit}"><i style="height:${Math.round(v / mx * 100)}%"></i><span>${i === 7 ? '이번' : (7 - i) + '주전'}</span></div>`).join('')}</div>
+  <label class="f">기록(최근 15건)</label>${L.length ? L.slice(0, 15).map(l => `<div class="log ${l.cancel ? 'cancel' : ''}"><span class="k ${l.type === '수령' ? 'in' : l.type === '사용' ? 'out' : 'adj'}">${esc(l.type === '사용' && l.reason && l.reason !== '검진 사용' ? l.reason.replace('·', '') : l.type)}</span><span style="flex:1">${l.base > 0 ? '+' : ''}${l.base}${esc(it.unit)}${l.qty && l.unit !== it.unit ? ' (' + l.qty + l.unit + ')' : ''}<br><span class="x">${esc(l.user)} · ${esc(l.at)}</span></span></div>`).join('') : '<div class="hint">기록 없음</div>'}
+  <div class="row2"><button class="btn wh" id="dIn">창고에서 챙길 물품에 올리기</button><button class="btn out" id="dOut">− 사용</button></div>
+  <div class="row2" style="margin-top:6px"><button class="btn gray" id="dAdj">재고 맞추기</button><button class="btn gray" id="dEdit">물품 수정</button></div>`);
+  $('#dIn').onclick = () => pickSheet(it); $('#dOut').onclick = () => qtySheet(it, '사용'); $('#dAdj').onclick = () => qtySheet(it, '재고맞춤'); $('#dEdit').onclick = () => itemSheet(it.name);
+}
+// 수량 넣기: 큰 −/+ 버튼, 단위 버튼, 환산('2BX = 40EA → 재고 55EA'). 유효기간·LOT·메모·사유는 받지 않음(2026-11-23 사용자)
+function qtySheet(it, type) {
+  if (!it) return;
+  const units = unitsOf(it);
+  let unit = ls.get('a_unit_' + it.name, units[0]); if (!units.includes(unit)) unit = units[0];
+  openSheet(`<h2>${type === '수령' ? '수령 (+)' : type === '사용' ? '사용 (−)' : '재고 맞추기'} · ${esc(it.name)}</h2><div class="sub">${esc(TEAM)} 창고 · 지금 재고 ${esc(fmtStock(it, it.stock))}${it.bx || it.pk ? ' (총 ' + it.stock + it.unit + ')' : ''}${type === '재고맞춤' ? ' — 실제로 센 수를 넣으세요' : ''}</div>
+  ${units.length > 1 ? `<div class="units" id="uSel">${units.map(u => `<button data-u="${u}" class="${u === unit ? 'on' : ''}">${u}</button>`).join('')}</div>` : ''}
+  <div class="step"><button id="qm" aria-label="빼기">−</button><input id="qv" type="number" inputmode="decimal" min="0" value="${type === '재고맞춤' ? '' : 1}"><button id="qp" aria-label="더하기">+</button></div>
+  <div class="qk">${[5, 10, 20].map(n => `<button data-qk="${n}">+${n}</button>`).join('')}</div>
+  <div class="conv" id="qConv"></div>
+  <div class="row2"><button class="btn gray" data-close>취소</button><button class="btn ${type === '사용' ? 'out' : 'pri'}" id="qGo">${type === '재고맞춤' ? '맞추기' : type}</button></div>
+  ${type !== '재고맞춤' ? '<button class="btn gray" id="qAdj" style="width:100%;margin-top:8px;font-size:13px">실제로 세어 보니 다름 → 재고 맞추기</button>' : ''}`);
+  const conv = () => { const v = parseFloat($('#qv').value) || 0, b = v * fOf(it, unit); const after = type === '수령' ? it.stock + b : type === '사용' ? it.stock - b : b;
+    $('#qConv').innerHTML = v || type === '재고맞춤' ? `${v}${unit}${unit !== it.unit ? ' = ' + b + it.unit : ''} → 재고 <b class="${after < 0 || (it.min && after < it.min) ? 'low' : ''}">${esc(fmtStock(it, after))}</b>${after < 0 ? ' <b class="low">(재고보다 많음)</b>' : ''}${type === '재고맞춤' && $('#qv').value !== '' ? ` · 차이 ${after - it.stock > 0 ? '+' : ''}${after - it.stock}${it.unit}` : ''}` : ''; };
+  if ($('#uSel')) $('#uSel').onclick = e => { const b = e.target.closest('[data-u]'); if (!b) return; unit = b.dataset.u; ls.set('a_unit_' + it.name, unit); $('#uSel').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); conv(); };
+  $('#qm').onclick = () => { $('#qv').value = Math.max(0, (parseFloat($('#qv').value) || 0) - 1); conv(); };
+  $('#qp').onclick = () => { $('#qv').value = (parseFloat($('#qv').value) || 0) + 1; conv(); };
+  $('#sheet').querySelectorAll('[data-qk]').forEach(b => b.onclick = () => { $('#qv').value = (parseFloat($('#qv').value) || 0) + Number(b.dataset.qk); conv(); });
+  $('#qv').oninput = conv; conv();
+  if ($('#qAdj')) $('#qAdj').onclick = () => qtySheet(it, '재고맞춤');
+  $('#qGo').onclick = () => {
+    const v = parseFloat($('#qv').value); if (!(v > 0) && !(type === '재고맞춤' && v === 0)) return toast('수량을 넣으세요');
+    const b = v * fOf(it, unit); if (type === '사용' && b > it.stock && !confirm(`재고(${fmtStock(it, it.stock)})보다 많이 사용합니다. 그래도 기록할까요?`)) return;
+    sendSup({ action: 'tx', type, item: it.name, qty: v, unit,  user: user.name, emp: user.empId, id: uid(), force: type === '사용' && b > it.stock });
+  };
+  if (type !== '재고맞춤') setTimeout(() => $('#qv').select(), 250);
+}
+// 화면은 바로 바꾸고(기다리지 않게), 서버 결과로 다시 맞춤. 오프라인이면 모아 두었다가 보냄
+function applyLocal(req) {
+  const it = supItems.find(x => x.name === req.item); if (!it) return 0;
+  const b = req.qty * fOf(it, req.unit), prev = it.stock;
+  it.stock = req.type === '수령' ? prev + b : req.type === '사용' ? prev - b : b;
+  supLogs.unshift({ at: new Date().toLocaleString('ko-KR'), t: Date.now(), type: req.type, name: it.name, base: it.stock - prev, qty: req.qty, unit: req.unit, user: req.user, id: req.id, cancel: '', exp: req.exp || '', lot: req.lot || '', reason: req.reason || '', memo: req.memo || '' });
+  return prev;
+}
+async function sendSup(req) {
+  const it = supItems.find(x => x.name === req.item); closeSheet();
+  const prev = applyLocal(req);
+  addMy({ at: new Date().toISOString(), kind: '물품', text: `${req.type}${req.reason && req.reason !== '검진 사용' ? '(' + req.reason + ')' : ''} ${it.name} ${req.qty}${req.unit}`, id: req.id });
+  render();
+  if (!navigator.onLine) { queue.push(req); saveQ(); toast(`${req.type} 기록 — 연결되면 보냅니다`); return; }
+  try {
+    const j = await post(supApi(), req);
+    if (!j.success) { it.stock = prev; supLogs.shift(); render(); return toast('기록 실패: ' + j.error); }
+    it.stock = j.stock; render(); toast(`${it.name} ${req.type} ${req.qty}${req.unit} → 재고 ${fmtStock(it, it.stock)}`, () => undoSup(req.id));
+    loadSup(true);
+  } catch { queue.push(req); saveQ(); toast(`${req.type} 기록 — 연결되면 보냅니다`); }
+}
+// 여러 건 한 번에(여러 개 한 번에 · 재고 실사)
+async function sendBatch(list) {
+  const entries = list.map(e => Object.assign({ user: user.name, emp: user.empId, id: uid() }, e));
+  const req = { action: 'txBatch', entries, id: 'b' + uid() };
+  entries.forEach(applyLocal); addMy({ at: new Date().toISOString(), kind: '물품', text: `${entries[0].type} ${entries.length}건 · ` + entries.map(e => e.item + ' ' + e.qty + e.unit).join(', ') }); render();
+  if (!navigator.onLine) { queue.push(req); saveQ(); toast(`${entries.length}건 기록 — 연결되면 보냅니다`); return true; }
+  busy('저장 중…');
+  try { const j = await post(supApi(), req); toast(j.success ? `${j.saved}건 저장했습니다` : '일부 실패: ' + j.error); loadSup(true); return j.success; }
+  catch { queue.push(req); saveQ(); toast(`${entries.length}건 기록 — 연결되면 보냅니다`); return true; }
+}
+async function undoSup(id) {
+  const q = queue.findIndex(x => x.id === id); if (q >= 0) { queue.splice(q, 1); saveQ(); toast('보내기 전에 취소했습니다'); loadSup(true); return; }
+  try { const j = await post(supApi(), { action: 'undo', id, user: user.name }); toast(j.success ? '되돌렸습니다' : '되돌리기 실패: ' + j.error); loadSup(true); } catch (e) { toast('되돌리기 실패: ' + e.message); }
+}
+// 여러 개 한 번에: 아래 띠에서 수령·사용으로 보냄
+function cartGo(type) {
+  const es = [...cart.entries()].map(([n, c]) => ({ it: supItems.find(x => x.name === n), q: c.q, u: c.u })).filter(e => e.it);
+  if (!es.length) return;
+  confirmSheet(`${type} ${es.length}개 물품`, es.map(e => `${e.it.name} ${e.q}${e.u}${e.u !== e.it.unit ? ' (=' + e.q * fOf(e.it, e.u) + e.it.unit + ')' : ''}`).join('\n'), async () => {
+    const over = type === '사용' ? es.filter(e => e.q * fOf(e.it, e.u) > e.it.stock) : [];
+    if (over.length && !confirm(`재고보다 많이 쓰는 물품이 있습니다: ${over.map(e => e.it.name).join(', ')}\n그래도 기록할까요?`)) return;
+    closeSheet(); const ok = await sendBatch(es.map(e => ({ type, item: e.it.name, qty: e.q, unit: e.u, reason: type === '사용' ? '검진 사용' : '', force: over.includes(e) })));
+    if (ok) { cart.clear(); cartMode = false; renderSup(); updateBar(); }
+  });
+}
+// 물품 추가·수정(시트의 A_물품목록에 저장)
+function itemSheet(old) {
+  const it = supItems.find(x => x.name === old) || { name: '', cat: '', unit: 'EA', bx: '', pk: '', min: '' };
+  openSheet(`<h2>${old ? '물품 수정' : '물품 추가'}</h2>
+  ${old ? '' : `<label class="f">고쳐 쓸 물품(비우면 새로 추가)</label><select id="itOld" class="inp"><option value="">새 물품</option>${supItems.map(x => `<option>${esc(x.name)}</option>`).join('')}</select>`}
+  <label class="f">물품명</label><input id="itName" class="inp" value="${esc(it.name)}">
+  <label class="f">분류(예: 채혈채뇨)</label><input id="itCat" class="inp" value="${esc(it.cat)}" list="catList"><datalist id="catList">${[...new Set(supItems.map(x => x.cat).filter(Boolean))].map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+  <label class="f">기본 단위(재고를 세는 단위)</label><div class="opts" id="itUnit">${['EA', 'PK', 'BX'].map(u => `<button data-u="${u}" class="${it.unit === u ? 'on' : ''}">${u}</button>`).join('')}</div>
+  <div class="two"><div><label class="f">1BX에 몇 개?</label><input id="itBx" class="inp" type="number" inputmode="numeric" value="${esc(it.bx || '')}" placeholder="없으면 비움"></div><div><label class="f">1PK에 몇 개?</label><input id="itPk" class="inp" type="number" inputmode="numeric" value="${esc(it.pk || '')}" placeholder="없으면 비움"></div></div>
+  <label class="f">최소 재고(이 아래면 '부족' · 발주 목록에 나옴)</label><input id="itMin" class="inp" type="number" inputmode="numeric" value="${esc(it.min || '')}">
+  ${old ? '<label class="f"><input type="checkbox" id="itOff"> 더 이상 쓰지 않음(목록에서 숨김 · 기록은 남음)</label>' : ''}
+  <div class="row2"><button class="btn gray" data-close>취소</button><button class="btn pri" id="itGo">저장</button></div>`);
+  let unit = it.unit;
+  $('#itUnit').onclick = e => { const b = e.target.closest('[data-u]'); if (!b) return; unit = b.dataset.u; $('#itUnit').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); };
+  if ($('#itOld')) $('#itOld').onchange = e => { if (e.target.value) itemSheet(e.target.value); };
+  $('#itGo').onclick = async () => {
+    const item = { old: old || '', name: $('#itName').value.trim(), cat: $('#itCat').value.trim(), unit, bx: $('#itBx').value, pk: $('#itPk').value, min: $('#itMin').value, fav: !!(supItems.find(x => x.name === old) || {}).fav, on: !($('#itOff') && $('#itOff').checked) };
+    if (!item.name) return toast('물품명을 넣으세요');
+    busy('저장 중…');
+    try { const j = await post(supApi(), { action: 'saveItem', item }); if (!j.success) return toast('저장 실패: ' + j.error); closeSheet(); toast('저장했습니다'); loadSup(true); }
+    catch (e) { toast('저장 실패: ' + e.message); }
+  };
+}
+
+// ---------- 기록 ----------
+function addMy(x) { myLog.unshift(x); myLog = myLog.slice(0, 200); ls.set('a_mylog', myLog); }
+function renderLog() {
+  const kc = t => t === '수령' ? 'in' : t === '사용' ? 'out' : 'adj';
+  $('#main').innerHTML = `<div class="box"><h3>내가 한 작업(이 폰)</h3>${myLog.length ? myLog.slice(0, 30).map(x => `<div class="log"><span class="k">${esc(x.kind)}</span><span style="flex:1">${esc(x.text)}</span><span class="x">${esc(new Date(x.at).toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }))}</span></div>`).join('') : '<div class="hint">아직 없습니다</div>'}</div>
+  <div class="box"><h3>물품 기록(${esc(TEAMN)} 창고 전체)</h3>${supLogs.length ? supLogs.slice(0, 80).map(l => `<div class="log ${l.cancel ? 'cancel' : ''}"><span class="k ${kc(l.type)}">${esc(l.type === '사용' && l.reason && l.reason !== '검진 사용' ? l.reason.replace('·', '') : l.type)}</span><span style="flex:1">${esc(l.name)} ${esc(l.qty)}${esc(l.unit)}<br><span class="x">${esc(l.user)} · ${esc(l.at)}${l.cancel ? ' · ' + esc(l.cancel) : ''}</span></span>${!l.cancel && l.user === user.name && l.id ? `<button class="btn gray" style="padding:6px 10px;font-size:12px" data-undo="${esc(l.id)}">되돌리기</button>` : ''}${!user.aOnly ? `<button class="btn gray" style="padding:6px 9px;font-size:12px;margin-left:4px;color:var(--bad)" title="관리자: 기록 삭제" data-ldel="${esc(JSON.stringify({ id: l.id || '', row: l.row || 0, at: l.at, name: l.name }))}">🗑</button>` : ''}</div>`).join('') : '<div class="hint">물품 시트를 연결하면 보입니다</div>'}</div>`;
+}
+$('#main').addEventListener('click', e => { const u = e.target.closest('[data-undo]'); if (u && tab === 'log') confirmSheet('이 기록을 되돌릴까요?', '시트에는 지우지 않고 "취소"로 표시합니다', () => { closeSheet(); undoSup(u.dataset.undo); }); });
+// 관리자 기록 삭제(2026-11-24 사용자): 시트에서 그 줄을 지움 → 재고도 다시 계산. 서버가 관리자인지 확인(아니면 거절), 처음이면 관리자 비밀번호를 물음
+$('#main').addEventListener('click', e => {
+  const d = e.target.closest('[data-ldel]'); if (!d || tab !== 'log') return;
+  const r = JSON.parse(d.dataset.ldel);
+  if (!admTok()) return adminAsk('기록을 지우려면 관리자 확인이 필요합니다. 확인한 뒤 다시 🗑를 누르세요');
+  confirmSheet('이 기록을 완전히 지울까요?', `${r.name} · ${r.at}\n시트에서 줄이 지워지고 재고도 그만큼 다시 계산됩니다. 되돌릴 수 없습니다.`, async () => {
+    closeSheet(); busy('지우는 중…');
+    try { const j = await post(supApi(), Object.assign({ action: 'logDel', empId: user.empId, token: admTok() }, r)); if (!j.success) { if (j.retry) { ls.set('a_admTok_' + user.empId, ''); return adminAsk(j.error); } return toast(j.error); } toast('기록을 지웠습니다'); loadSup(true); }
+    catch (err) { toast('지우기 실패: ' + err.message); } finally { done(); }
+  });
+});
+
+// ---------- 공통 화면 ----------
+function render() { if (!user) return; ({ equip: renderEquip, sup: renderSup, log: renderLog })[tab](); updateBar(); }
+function setTab(t) { if (t === 'equip' && user && user.aOnly) t = 'sup'; tab = t; ls.set('a_tab', t); document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); $('#ttl').textContent = { equip: '장비', sup: '물품', log: '기록' }[t]; render(); scrollTo(0, 0); }
+document.querySelector('.tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) setTab(b.dataset.t); };
+$('#refresh').onclick = () => { loadEquip(true); loadSup(true); flushQ(); toast('새로 받는 중…'); };
+function openSheet(h) { $('#sheet').innerHTML = h; $('#sheet').classList.add('on'); $('#sbg').classList.add('on'); }
+function closeSheet() { $('#sheet').classList.remove('on'); $('#sbg').classList.remove('on'); }
+$('#sbg').onclick = closeSheet; $('#sheet').addEventListener('click', e => { if (e.target.closest('[data-close]')) closeSheet(); });
+function confirmSheet(title, body, ok) { openSheet(`<h2>${esc(title)}</h2><div class="sub" style="white-space:pre-line;font-size:15px;color:var(--ink)">${esc(body)}</div><div class="row2"><button class="btn gray" data-close>취소</button><button class="btn pri" id="cfOk">확인</button></div>`); $('#cfOk').onclick = ok; }
+let toastT;
+function toast(m, undo) { $('#toastTxt').textContent = m; $('#toastBtn').hidden = !undo; $('#toastBtn').onclick = () => { $('#toast').classList.remove('on'); undo && undo(); }; $('#toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('#toast').classList.remove('on'), undo ? 6000 : 3000); }
+function busy(m) { toast(m); } function done() { }
+function settings() {
+  // 로그인한 사람 + 로그아웃은 맨 위(2026-11-23 사용자: 아래에 있어 폰에서 안 보임)
+  openSheet(`<h2>설정</h2><div class="log" style="margin-bottom:6px"><span style="flex:1"><b>${esc(user ? user.name : '')}</b> · ${esc(user ? user.empId : '')}<br><span class="x">${user && user.aOnly ? 'A에만 가입한 계정' : '장비관리(B) 계정'}</span></span><button class="btn gray" id="stOut" style="padding:8px 14px;font-size:14px">로그아웃</button></div>
+  ${user && !user.aOnly ? '<button class="btn gray" id="stAdm" style="width:100%;margin:4px 0 6px">👥 회원 관리(관리자) — A에만 가입한 사람 보기·중지</button>' : ''}
+  <label class="f">우리 팀</label><select id="stTeam" class="inp">${['화성', '2', '3', '4', '5', '6', '평택', '수원', '아산1'].map(t => `<option value="${t}" ${t === TEAM ? 'selected' : ''}>${/^\d$/.test(t) ? t + '팀' : t}</option>`).join('')}</select>
+  <div class="hint">장비 '우리 팀 보유'·수령 위치와 물품 창고(재고·기록·챙길 물품)가 이 팀 것으로 바뀝니다. 소모품 시트·웹 앱 주소는 모든 팀이 같은 것을 씁니다.</div>
+  <label class="f">물품 시트 웹 앱 주소</label><input id="stApi" class="inp" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(supApi())}">
+  <div class="hint">물품 스프레드시트 → [확장 프로그램] → [Apps Script]에 물품_스크립트를 붙여 넣고 [배포] → [새 배포] → 웹 앱(액세스: 모든 사용자)으로 배포한 뒤 받은 주소입니다.</div>
+  <div class="row2"><button class="btn gray" data-close>닫기</button><button class="btn pri" id="stSave">주소 저장</button></div>`);
+  if ($('#stAdm')) $('#stAdm').onclick = adminSheet;
+  // 팀을 바꾸면 그 팀 기준으로 다시 시작(물품 목록 캐시도 그 팀 것으로)
+  $('#stTeam').onchange = e => { const t = e.target.value; if (t === TEAM) return; if (!confirm((/^\d$/.test(t) ? t + '팀' : t) + '(으)로 바꿀까요?')) { e.target.value = TEAM; return; } ls.set('a_team', t); localStorage.removeItem('a_supCache'); location.reload(); };
+  $('#stSave').onclick = () => { const v = $('#stApi').value.trim(); if (v && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(v)) return toast('주소 형식이 다릅니다(…/exec 로 끝나야 함)'); if (v === EQUIP_API) return toast('이것은 장비(B) 주소입니다. 물품 스크립트를 배포해 받은 주소를 넣으세요'); setSupApi(v); closeSheet(); toast('저장했습니다'); loadSup(true); };
+  $('#stOut').onclick = () => { if (!confirm('로그아웃할까요?')) return; user = null; localStorage.removeItem('a_user'); location.reload(); };
+}
+$('#menuBtn').onclick = settings;
+// 회원 관리(관리자): A에만 가입한 사람 목록 · 사용/중지
+//  처음 한 번만 장비관리(B) 비밀번호(앱 로그인 비밀번호와 같음)로 확인 → 서버가 준 열쇠를 이 폰에 저장 → 다음부터 바로 열림
+let admPw = '';
+const admTok = () => ls.get('a_admTok_' + (user && user.empId), '');
+function adminSheet() {
+  if (!supApi()) return toast('물품 웹 앱 주소가 없습니다');
+  if (admTok()) { adminLoad(); return; }
+  adminAsk('');
+}
+function adminAsk(msg) {
+  openSheet(`<h2>회원 관리</h2><div class="sub">처음 한 번만 관리자 확인 — 앱에 로그인할 때 쓰는 비밀번호(장비관리 B 비밀번호)를 넣으세요. 이 폰에서는 다음부터 묻지 않습니다.</div><input id="admPw" class="inp" type="password" autocomplete="current-password"><div class="err" id="admErr">${esc(msg)}</div><div class="row2"><button class="btn gray" data-close>취소</button><button class="btn pri" id="admGo">확인</button></div>`);
+  const go = async () => { admPw = $('#admPw').value; if (!admPw) return; $('#admGo').disabled = true; $('#admGo').textContent = '확인 중…'; await adminLoad(); admPw = ''; if ($('#admGo')) { $('#admGo').disabled = false; $('#admGo').textContent = '확인'; } };
+  $('#admGo').onclick = go; $('#admPw').onkeydown = e => { if (e.key === 'Enter') go(); }; setTimeout(() => $('#admPw') && $('#admPw').focus(), 200);
+}
+async function adminLoad() {
+  try {
+    const j = await post(supApi(), admPw ? { action: 'users', empId: user.empId, pass: admPw } : { action: 'users', empId: user.empId, token: admTok() });
+    // 예전 스크립트(회원 관리 없음)면 서버가 '알 수 없는 요청'이라고 답함
+    if (!j.success && /알 수 없는 요청/.test(j.error || '')) { const m = '물품 스크립트가 예전 버전입니다 — Apps Script [배포 관리]에서 새 버전으로 다시 배포하세요'; if ($('#admErr')) $('#admErr').textContent = m; else toast(m); return false; }
+    if (!j.success) { if (j.retry) { ls.set('a_admTok_' + user.empId, ''); adminAsk(j.error); return false; } if ($('#admErr')) $('#admErr').textContent = j.error; else toast(j.error); return false; }
+    if (j.token) ls.set('a_admTok_' + user.empId, j.token);
+    const L = j.users || [];
+    openSheet(`<h2>회원 관리 <small style="font-size:13px;color:var(--mut)">A에만 가입 ${L.length}명</small></h2>${j.first ? '<div class="hint" style="color:var(--ok);font-weight:700">이 계정을 관리자로 정했습니다(처음 연 B 계정).</div>' : ''}
+    ${L.length ? L.map(u => `<div class="log"><span class="k ${u.on ? 'in' : 'out'}">${u.on ? '사용' : '중지'}</span><span style="flex:1"><b>${esc(u.name)}</b> · ${esc(u.empId)}<br><span class="x">가입 ${esc(u.at)}</span></span><button class="btn ${u.on ? 'out' : 'in'}" data-uid="${esc(u.empId)}" data-on="${u.on ? 0 : 1}" style="padding:8px 12px;font-size:13px">${u.on ? '중지' : '사용'}</button></div>`).join('') : '<div class="empty">A에만 가입한 사람이 없습니다</div>'}
+    <div class="hint">중지하면 그 사람은 로그인할 수 없습니다(기록은 남음). 장비관리(B) 가입자는 여기 나오지 않습니다.</div>
+    <div class="row2"><button class="btn gray" data-close>닫기</button><button class="btn pri" id="admRe">새로고침</button></div>`);
+    $('#admRe').onclick = adminLoad;
+    $('#sheet').querySelectorAll('[data-uid]').forEach(b => b.onclick = async () => {
+      b.disabled = true;
+      try { const r = await post(supApi(), { action: 'setUser', empId: user.empId, token: admTok(), target: b.dataset.uid, on: b.dataset.on === '1' }); if (!r.success) { if (r.retry) { ls.set('a_admTok_' + user.empId, ''); return adminAsk(r.error); } toast(r.error); } adminLoad(); }
+      catch (e) { toast('실패: ' + e.message); b.disabled = false; }
+    });
+    return true;
+  } catch (e) { toast('서버에 연결하지 못했습니다(' + e.message + ')'); return false; }
+}
+
+if (user) start(); else $('#loginView').hidden = false;
+</script>
+</body>
+</html>
